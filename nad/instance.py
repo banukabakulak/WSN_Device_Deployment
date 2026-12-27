@@ -96,11 +96,49 @@ class Instance:
         self.gw_cover = {j: [int(i) for i in np.nonzero(self.q_k["g"][:, j])[0]] for j in range(N)}
 
     def lam_of(self, v: Device) -> int:
-        """Required number of disjoint routes of source v.  An actuator reaches only the
-        candidate points within its range; it needs min(lambda, #such points) routes."""
-        if v[1] == "a":
-            return min(self.lam, int(self.q_k["a"][v[0]].sum()))
-        return self.lam
+        """Required number of disjoint routes of source v: lambda, capped by the number of
+        vertex-disjoint routes that the geometry permits at all, i.e. with a sensor node with the
+        longest-range transceiver, a router and a gateway at every candidate point (gateway
+        capacity gamma).  The cap is independent of any design; it matters only for isolated
+        points, e.g. an actuator with a single candidate point in its range."""
+        if self.lam < 2:
+            return 1
+        if not hasattr(self, "_lamcap"):
+            self._lamcap = {}
+        if v not in self._lamcap:
+            self._lamcap[v] = self._geometric_cap(v)
+        return self._lamcap[v]
+
+    def _geometric_cap(self, o: Device) -> int:
+        import networkx as nx
+        p = self.params
+        rmax = {"n": max(p.trx(t)["range"] for t in self.T), "r": p.std("r")["range"], "a": p.std("a")["range"]}
+        sink, src = ("SINK",), ("SRC",)
+        if not hasattr(self, "_capbase"):
+            H = nx.DiGraph()
+            for i in range(self.N):
+                for k in "nr":
+                    H.add_edge(((i, k), "in"), ((i, k), "out"), capacity=1)
+                    for w in range(self.N):
+                        if self.dist[i, w] <= rmax[k] + 1e-9:
+                            for kk in "nrg":
+                                if (w, kk) != (i, k):
+                                    H.add_edge(((i, k), "out"), ((w, kk), "in"), capacity=1)
+                H.add_edge(((i, "g"), "in"), sink, capacity=self.gamma)
+            self._capbase = H
+        H = self._capbase
+        if o[1] in "nr":
+            H[(o, "in")][(o, "out")]["capacity"] = 0
+        heads = [((w, kk), "in") for w in range(self.N) if self.dist[o[0], w] <= rmax[o[1]] + 1e-9
+                 for kk in "nrg" if (w, kk) != o]
+        for h in heads:
+            H.add_edge(src, h, capacity=1)
+        from networkx.algorithms.flow import edmonds_karp
+        R = edmonds_karp(H, src, sink, cutoff=self.lam)
+        H.remove_node(src)
+        if o[1] in "nr":
+            H[(o, "in")][(o, "out")]["capacity"] = 1
+        return int(min(self.lam, R.graph["flow_value"]))
 
     # link availability for a standard source (1 by construction) or the
     # transceiver-dependent availability of a sensor node

@@ -8,10 +8,9 @@ import time
 from typing import Dict, Optional, Set, Tuple
 
 from .cnad import NADModel
-from .design import Design, Node, check, disjoint_routes, unreachable_sources, repair_cuts, redundancy_deficient
+from .design import Design, Node, check, disjoint_routes, unreachable_sources, repair_cuts, redundancy_deficient, repair_gateways
 from .instance import Instance
 from .milp import Model, add, const, lin
-import networkx as nx
 
 
 # ---------------------------------------------------------------- GD
@@ -141,96 +140,37 @@ def size_memory_batteries(inst: Instance, d: Design, eta: int = 3) -> bool:
     return ok
 
 
-def vertex_cut(inst: Instance, d_fixed: Design, routers_val: Dict[int, float], o):
-    """Minimum vertex cut separating source o from the gateways in the candidate graph
-    (fixed nodes and gateways, a router slot at every point) with capacities 1 for fixed
-    relays, x_r for router slots and gamma for gateways.  Returns (value, router slots, fixed part)."""
-    p = inst.params
-    H = nx.DiGraph()
-    sink = ("SINK",)
-    rel = [(j, "n") for j in d_fixed.nodes] + [(j, "r") for j in range(inst.N)]
-    cap = {}
-    for w in rel:
-        if w == o:
-            continue
-        c = 1.0 if w[1] == "n" else routers_val.get(w[0], 0.0)
-        H.add_edge((w, "in"), (w, "out"), capacity=c)
-        cap[w] = c
-    for g in d_fixed.gateways:
-        H.add_edge(((g, "g"), "in"), sink, capacity=float(inst.gamma))
-    def rng(x):
-        return p.trx(d_fixed.nodes[x[0]].trx)["range"] if x[1] == "n" else p.std(x[1])["range"]
-    targets = [w for w in rel if w != o] + [(g, "g") for g in d_fixed.gateways]
-    for x in [o] + [w for w in rel if w != o]:
-        a = (x, "src") if x == o else (x, "out")
-        for w in targets:
-            if w != x and inst.dist[x[0], w[0]] <= rng(x) + 1e-9:
-                H.add_edge(a, (w, "in"), capacity=float("inf"))
-    if (o, "src") not in H:
-        return 0.0, set(), 0.0
-    val, (S, T) = nx.minimum_cut(H, (o, "src"), sink)
-    slots, fixed = set(), 0.0
-    for w in rel:
-        if w != o and (w, "in") in S and (w, "out") in T:
-            if w[1] == "r":
-                slots.add(w[0])
-            else:
-                fixed += 1.0
-    for g in d_fixed.gateways:
-        if ((g, "g"), "in") in S:
-            fixed += inst.gamma
-    return val, slots, fixed
-
-
-def stage_rd(inst: Instance, partial: Design, solver, tl, max_rounds: int = 200, verbose: bool = False):
-    """RD; for lambda >= 2 the flows (S46)-(S53) are replaced by vertex-cut inequalities that are
-    separated by max-flow computations and added until every source has lambda disjoint routes."""
+def stage_rd(inst: Instance, partial: Design, solver, tl, max_rounds: int = 8, verbose: bool = False):
+    """RD.  For lambda >= 2 the redundancy flows (S46)-(S53) are generated lazily: only for the
+    sources that lack lambda disjoint routes in the current solution (initially: with the fixed
+    devices alone).  The model is re-solved until every deployed source is lambda-connected."""
     if inst.lam < 2:
         rd = NADModel(inst, fixed=partial, clusters=False, objective="routers", slack=True)
         return rd.solve(solver=solver, time_limit=tl)
     t0 = time.time()
-    rd = NADModel(inst, fixed=partial, clusters=False, objective="routers", slack=True, redundancy=False)
-    # degree valid inequality (S54) for every possible source
-    for v in [x for x in inst.V_src if rd.X(x)]:
-        e = {}
-        for w in rd.out[v]:
-            add(e, rd.X(w))
-        add(e, rd.X(v), -inst.lam_of(v))
-        rd.m.ge(e, 0, "S54")
-    res = d = None
+    G0 = partial.device_graph(inst)
+    srcs = {o for o in partial.deployed(inst)
+            if disjoint_routes(inst, partial, G0, o, inst.lam_of(o), inst.gamma) < inst.lam_of(o)}
+    res = None
     for _ in range(max_rounds):
+        rd = NADModel(inst, fixed=partial, clusters=False, objective="routers", slack=True, flow_sources=set(srcs))
         res, d = rd.solve(solver=solver, time_limit=max(1.0, tl - (time.time() - t0)))
         if d is None:
             return res, None
-        rv = {j: (1.0 if j in d.routers else 0.0) for j in range(inst.N)}
-        added = 0
         G = d.device_graph(inst)
-        deficient = [o for o in sorted(d.deployed(inst))
-                     if disjoint_routes(inst, d, G, o, inst.lam_of(o), inst.gamma) < inst.lam_of(o)]
-        if time.time() - t0 > tl:
-            return res, None
-        for o in deficient:
-            need = inst.lam_of(o)
-            val, slots, fixed = vertex_cut(inst, partial, rv, o)
-            if val < need - 1e-6:
-                e = {}
-                for j in slots:
-                    add(e, rd.xr[j])
-                if o[1] == "r":
-                    add(e, rd.xr[o[0]], -(need - fixed))
-                    rd.m.ge(e, 0, "cut")
-                else:
-                    rd.m.ge(e, need - fixed, "cut")
-                added += 1
+        bad = {o for o in d.deployed(inst)
+               if disjoint_routes(inst, d, G, o, inst.lam_of(o), inst.gamma) < inst.lam_of(o)}
         if verbose:
-            print("RD round", len(deficient), "deficient", added, "cuts", len(d.routers), "routers", flush=True)
-        if not added:
+            print("RD round", len(srcs), "flow sources,", len(bad), "deficient,", len(d.routers), "routers", flush=True)
+        if not bad:
             return res, d
+        if bad <= srcs or time.time() - t0 > tl:
+            return res, None
+        srcs |= bad
     return res, None
 
-
 # ---------------------------------------------------------------- DeNAD driver
-def solve_denad(inst: Instance, solver="highs", time_limit=300.0, K=5, eta=3, verbose=False):
+def solve_denad(inst: Instance, solver="highs", time_limit=300.0, K=8, eta=3, verbose=False):
     t0 = time.time()
     rem = lambda: max(1.0, time_limit - (time.time() - t0))
     prof: Dict[str, float] = {}
@@ -259,8 +199,13 @@ def solve_denad(inst: Instance, solver="highs", time_limit=300.0, K=5, eta=3, ve
         unr = unreachable_sources(inst, partial) | redundancy_deficient(inst, partial)      # RD would be infeasible for these sources
         if unr:
             new = repair_cuts(inst, unr, trx, cuts)
-            if not new:
-                break
+            if not new:      # radios cannot help: add gateways (needed when gamma < lambda)
+                extra = repair_gateways(inst, partial, unr)
+                if not extra:
+                    break
+                gws = set(gws) | extra
+                prof["GD"] = prof.get("GD", 0.0)
+                continue
             cuts |= new
             continue
         s = time.time(); res, d_rd = stage_rd(inst, partial, solver, rem()); prof["RD"] = prof.get("RD", 0) + time.time() - s
@@ -271,7 +216,7 @@ def solve_denad(inst: Instance, solver="highs", time_limit=300.0, K=5, eta=3, ve
         cf = NADModel(inst, fixed=cf_in, fix_routers=True, clusters=True, redundancy=False, objective="hops", slack=True)
         s = time.time(); res_cf, d_cf = cf.solve(solver=solver, time_limit=rem()); prof["CF"] = prof.get("CF", 0) + time.time() - s
         if d_cf is None:   # joint RD+CF
-            jt = NADModel(inst, fixed=cf_in, fix_routers=True, clusters=True, redundancy=False, objective="hops",
+            jt = NADModel(inst, fixed=cf_in, fix_routers=True, clusters=True, redundancy=False, objective="routers",
                           slack=True, free_gateways=True) if inst.lam >= 2 else \
                 NADModel(inst, fixed=partial, clusters=True, objective="routers", slack=True)
             s = time.time(); res_cf, d_cf = jt.solve(solver=solver, time_limit=rem()); prof["RD+CF"] = prof.get("RD+CF", 0) + time.time() - s

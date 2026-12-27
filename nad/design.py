@@ -361,3 +361,33 @@ def redundancy_deficient(inst: Instance, d: Design) -> Set[Device]:
     full = Design(d.nodes, set(range(inst.N)), d.gateways)
     G = full.device_graph(inst)
     return {o for o in d.deployed(inst) if disjoint_routes(inst, full, G, o, inst.lam_of(o), inst.gamma) < inst.lam_of(o)}
+
+
+def repair_gateways(inst: Instance, d: Design, bad: Set[Device], max_new: int = 10) -> Set[int]:
+    """Gateway repair for sources whose lambda routes cannot be completed with the current
+    gateways (relevant for gamma < lambda): add, one at a time, the candidate point whose gateway
+    repairs the most deficient sources (ties: closest to them).  Returns the added points."""
+    added: Set[int] = set()
+    gws = set(d.gateways)
+    bad = set(bad)
+    for _ in range(max_new):
+        if not bad:
+            break
+        best, best_key = None, None
+        cands = sorted({i for o in bad for i in range(inst.N)
+                        if i not in gws and inst.dist[o[0], i] <= 2 * inst.params.std("g")["range"]})
+        for i in cands:
+            full = Design(d.nodes, set(range(inst.N)), gws | {i})
+            G = full.device_graph(inst)
+            fixed = sum(1 for o in bad if disjoint_routes(inst, full, G, o, inst.lam_of(o), inst.gamma) >= inst.lam_of(o))
+            key = (fixed, -min(inst.dist[o[0], i] for o in bad))
+            if fixed and (best_key is None or key > best_key):
+                best, best_key = i, key
+        if best is None:
+            break
+        gws.add(best)
+        added.add(best)
+        full = Design(d.nodes, set(range(inst.N)), gws)
+        G = full.device_graph(inst)
+        bad = {o for o in bad if disjoint_routes(inst, full, G, o, inst.lam_of(o), inst.gamma) < inst.lam_of(o)}
+    return added if not bad else set()

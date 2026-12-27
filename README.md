@@ -57,7 +57,7 @@ python experiments/run.py demo --solver cplex
 python experiments/run.py tradeoff --instance M150 --seeds 0-4 --solver cplex --methods DeNAD Greedy
 # targeted failures (RND, RTR-1, GW-1, articulation points, energy) for lambda/gamma = 1/1, 2/2, 2/1
 python experiments/run.py failures --instance M150 --seeds 0-4 --solver cplex --trials 100
-# high-rate payloads (x1, x10, x30, x100)
+# high-rate payloads (x1 ... x1000)
 python experiments/run.py highrate --instance S60 --seeds 0-4 --solver cplex
 python experiments/report.py --res results --out report
 ```

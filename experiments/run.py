@@ -167,7 +167,7 @@ def run_highrate(a):
     done = done_keys(path)
     size, N = split(a.instance)
     for seed in parse_seeds(a.seeds):
-        for scale in (1, 10, 30, 100):
+        for scale in (1, 10, 30, 100, 150, 200, 300):
             params = default_params(payload_scale=scale)
             inst = generate(size, N, seed, params=params)
             for meth in a.methods:

@@ -33,6 +33,7 @@ def gap(c, lb):
 
 
 def tab_compare(rows, out):
+    """Rows of Table VI: Inst & CNAD #F #Opt Gap CPU & CNAD-WS #Opt Gap CPU & DeNAD #F Gap CPU & Greedy #F Gap CPU."""
     by = defaultdict(dict)
     for r in rows:
         by[r["instance"]][r["method"]] = r
@@ -40,32 +41,28 @@ def tab_compare(rows, out):
     for inst, m in by.items():
         sizes[size_of(inst)].append(m)
     order = sorted(sizes, key=lambda s: ("DSML".index(s[0]) if s[0] in "DSML" else 9, int(s[1:] or 0)))
-    lines = [r"\begin{tabular}{lrrrrrrrrr}", r"\toprule",
-             r"Size & \#inst & \multicolumn{2}{c}{CNAD} & \multicolumn{2}{c}{DeNAD} & \multicolumn{2}{c}{Greedy}"
-             r" & \multicolumn{2}{c}{CNAD-WS}\\",
-             r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}",
-             r" & & gap\% & CPU s & gap\% & CPU s & gap\% & CPU s & gap\% & \#opt\\", r"\midrule"]
+
+    def stats(L, meth):
+        nf = nopt = 0
+        gaps, times = [], []
+        for m in L:
+            r = m.get(meth)
+            if not r or not r.get("feasible"):
+                continue
+            nf += 1
+            nopt += r.get("status") == "optimal"
+            lb = max([x.get("bound") or 0 for k, x in m.items() if k.startswith("CNAD")] or [0])
+            gaps.append(gap(r["cost"], lb))
+            times.append(r.get("time") or 0.0)
+        g = [x for x in gaps if x is not None]
+        return nf, nopt, (mean(g) if g else None), (mean(times) if times else None)
+    lines = []
     for s in order:
         L = sizes[s]
-        def col(meth, what):
-            vals = []
-            for m in L:
-                r = m.get(meth)
-                if not r or not r.get("feasible"):
-                    continue
-                lb = max([x.get("bound") or 0 for k, x in m.items() if k.startswith("CNAD")] or [0])
-                if what == "gap":
-                    vals.append(gap(r["cost"], lb))
-                else:
-                    vals.append(r.get("time"))
-            vals = [v for v in vals if v is not None]
-            return mean(vals) if vals else None
-        nopt = sum(1 for m in L if m.get("CNAD-WS", {}).get("status") == "optimal")
-        lines.append(f"{s} & {len(L)} & {f(col('CNAD','gap'))} & {f(col('CNAD','time'),0)} & "
-                     f"{f(col('DeNAD','gap'))} & {f(col('DeNAD','time'))} & {f(col('Greedy','gap'))} & "
-                     f"{f(col('Greedy','time'),2)} & {f(col('CNAD-WS','gap'))} & {nopt}\\\\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    open(os.path.join(out, "tab_compare.tex"), "w").write("\n".join(lines) + "\n")
+        c, w, dn, gr = (stats(L, k) for k in ("CNAD", "CNAD-WS", "DeNAD", "Greedy"))
+        lines.append(f"{s} & {c[0]} & {c[1]} & {f(c[2])} & {f(c[3],0)} & {w[1]} & {f(w[2])} & {f(w[3],0)} & "
+                     f"{dn[0]} & {f(dn[2])} & {f(dn[3])} & {gr[0]} & {f(gr[2])} & {f(gr[3],2)}\\\\")
+    open(os.path.join(out, "tab_compare_rows.tex"), "w").write("\n".join(lines) + "\n")
 
 
 def tab_tradeoff(rows, out):
@@ -137,6 +134,48 @@ def fig_profile(rows, out):
     fig.savefig(os.path.join(out, "fig_profile.pdf"))
 
 
+def fig_gaps(rows, out):
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    by = defaultdict(dict)
+    for r in rows:
+        by[r["instance"]][r["method"]] = r
+    meths = ["CNAD", "CNAD-WS", "DeNAD", "Greedy"]
+    data = defaultdict(lambda: defaultdict(list))
+    for inst, m in by.items():
+        lb = max([x.get("bound") or 0 for k, x in m.items() if k.startswith("CNAD")] or [0])
+        for k in meths:
+            r = m.get(k)
+            if r and r.get("feasible") and lb > 0:
+                data[size_of(inst)][k].append(gap(r["cost"], lb))
+    sizes = sorted(data, key=lambda s: ("DSML".index(s[0]), int(s[1:] or 0)))
+    if not sizes:
+        return
+    fig, ax = plt.subplots(figsize=(3.5, 2.0))
+    w = 0.18
+    cols = ["#2a6fdb", "#7fa7ef", "#d1495b", "#00a087"]
+    for i, k in enumerate(meths):
+        pos = [x + (i - 1.5) * w for x in range(len(sizes))]
+        vals = [data[s][k] or [float("nan")] for s in sizes]
+        bp = ax.boxplot(vals, positions=pos, widths=w * 0.9, patch_artist=True, showfliers=False)
+        for b in bp["boxes"]:
+            b.set(facecolor=cols[i], lw=0.5)
+        ax.plot([], [], color=cols[i], lw=4, label=k)
+    ax.set_xticks(range(len(sizes)))
+    ax.set_xticklabels(sizes, fontsize=7)
+    ax.set_ylabel("certified gap (%)", fontsize=7)
+    ax.tick_params(labelsize=7)
+    ax.set_ylim(bottom=-0.5, top=ax.get_ylim()[1] * 1.25)
+    ax.legend(fontsize=6, ncol=4, frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "fig_gaps.pdf"))
+    fig.savefig(os.path.join(out, "fig_gaps.png"), dpi=200)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--res", default="results")
@@ -146,6 +185,7 @@ def main():
     comp = load(os.path.join(a.res, "compare.jsonl"))
     if comp:
         tab_compare(comp, a.out)
+        fig_gaps(comp, a.out)
         fig_profile(comp, a.out)
     for name, fn in (("tradeoff", tab_tradeoff), ("failures", tab_failures), ("highrate", tab_highrate)):
         rows = load(os.path.join(a.res, f"{name}.jsonl"))

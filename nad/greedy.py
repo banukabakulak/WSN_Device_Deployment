@@ -7,7 +7,7 @@ from collections import deque
 from typing import Dict, List, Optional, Set, Tuple
 
 from .denad import cheapest_mix
-from .design import Design, Node, disjoint_routes, unreachable_sources, repair_cuts, redundancy_deficient
+from .design import Design, Node, disjoint_routes, unreachable_sources, repair_cuts, redundancy_deficient, repair_gateways
 from .instance import Device, Instance
 
 
@@ -653,7 +653,7 @@ def _cf_router(inst, d, load, lo, hi, phi, cur, root, hops, slack, relays) -> bo
 
 
 # ------------------------------------------------------------ driver
-def solve_greedy(inst: Instance, K: int = 5, eta: int = 3, time_limit: float = 300.0):
+def solve_greedy(inst: Instance, K: int = 8, eta: int = 3, time_limit: float = 300.0):
     t0 = time.time()
     prof: Dict[str, float] = {}
 
@@ -670,7 +670,11 @@ def solve_greedy(inst: Instance, K: int = 5, eta: int = 3, time_limit: float = 3
             if unr:
                 new = repair_cuts(inst, unr, trx, cuts)
                 if not new:
-                    raise GreedyInfeasible("G-RD unreachable source")
+                    extra = repair_gateways(inst, d, unr)
+                    if not extra:
+                        raise GreedyInfeasible("G-RD unreachable source")
+                    gws = set(gws) | extra
+                    continue
                 cuts |= new
                 continue
             rep = timed("G-RD", g_rd, inst, d)

@@ -21,13 +21,14 @@ from .milp import INF, Model, add, const, lin
 class NADModel:
     def __init__(self, inst: Instance, *, fixed: Optional[Design] = None, fix_routers: bool = False,
                  clusters: bool = True, redundancy: bool = True, objective: str = "cost",
-                 slack: bool = False, free_gateways: bool = False):
+                 slack: bool = False, free_gateways: bool = False, flow_sources=None):
         """fixed: a partial design whose nodes (sensors, transceiver) and gateways are fixed.
         fix_routers: also fix the routers of `fixed`.  slack: use (S92)-(S94) with sigma."""
         self.inst, self.fixed, self.fix_routers = inst, fixed, fix_routers
         self.clusters, self.objective, self.slack = clusters, objective, slack
         self.redundancy = redundancy and inst.lam >= 2
         self.free_gw = free_gateways
+        self.flow_sources = flow_sources
         self.m = Model(f"NAD-{objective}")
         self._build()
 
@@ -73,7 +74,8 @@ class NADModel:
             else:
                 nd = fx.nodes.get(j)
                 self.xn[j] = {None: 1.0} if nd else {}
-                self.xg[j] = {bvar(f"xg{j}"): 1.0} if self.free_gw else ({None: 1.0} if j in fx.gateways else {})
+                # free_gateways: the gateways of GD stay, additional gateways may be opened
+                self.xg[j] = {None: 1.0} if j in fx.gateways else ({bvar(f"xg{j}"): 1.0} if self.free_gw else {})
                 for s in inst.S:
                     self.s[j, s] = {None: 1.0} if nd and s in nd.sensors else {}
                 for t in inst.T:
@@ -375,7 +377,7 @@ class NADModel:
             lam, gam = inst.lam, inst.gamma
             self.f = {}
             for o in inst.V_src:
-                if not possible(o):
+                if not possible(o) or (self.flow_sources is not None and o not in self.flow_sources):
                     continue
                 fo = {}
                 for (v, w) in self.y:

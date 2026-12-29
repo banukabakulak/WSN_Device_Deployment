@@ -153,6 +153,10 @@ class NADModel:
             for j in range(N):
                 e = {}; add(e, self.F[j], p.P_pay); add(e, h(j), -1); m.ge(e, 0, "S28")
                 e = {}; add(e, self.F[j]); add(e, self.xn[j], -1); m.ge(e, 0, "S29")
+                # (S28) upper part: F_j = ceil(h_j / P_pay); without it the solver could add empty
+                # frames (padding) and inflate gateway loads to satisfy the balance bounds
+                e = {}; add(e, self.F[j], p.P_pay); add(e, h(j), -1); add(e, self.xn[j], -(p.P_pay - 1e-3))
+                m.le(e, 0, "S28b")
         # (F3) gateway coverage of every possible source
         for v in inst.V_src:
             if not possible(v) or (fx is not None and v[1] != "r" and not self.free_gw):

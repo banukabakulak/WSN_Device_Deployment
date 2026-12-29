@@ -108,9 +108,30 @@ def safe_solve(meth, inst, a):
         return None
 
 
+def stored_design(path, key):
+    """Design of a finished run (used as warm start when only CNAD-WS is redone)."""
+    d = None
+    if os.path.exists(path):
+        for line in open(path):
+            r = json.loads(line)
+            if r.get("key") == key and r.get("design"):
+                d = load_design(r["design"])
+    return d
+
+
+def stored_infeasible(path, key):
+    for line in open(path):
+        r = json.loads(line)
+        if r.get("key") == key:
+            return not r.get("design")
+    return False
+
+
 def run_compare(a):
     path = os.path.join(RES, a.out or "compare.jsonl")
     done = done_keys(path)
+    if a.redo:          # recompute these methods; the new lines supersede the old ones in report.py
+        done = {k for k in done if k.split("|")[-1] not in a.redo}
     for name in a.sizes:
         size, N = split(name)
         for seed in parse_seeds(a.seeds):
@@ -118,8 +139,9 @@ def run_compare(a):
             base = f"{inst.name}"
             if f"{base}|Greedy" not in done:
                 record(path, f"{base}|Greedy", inst, "Greedy", solve_greedy(inst, time_limit=a.budget))
-            dn = None
-            if f"{base}|DeNAD" not in done or f"{base}|CNAD-WS" not in done:
+            dn = stored_design(path, f"{base}|DeNAD") if f"{base}|DeNAD" in done else None
+            if f"{base}|DeNAD" not in done or (f"{base}|CNAD-WS" not in done and dn is None
+                                                 and not stored_infeasible(path, f"{base}|DeNAD")):
                 dn = solve_denad(inst, a.solver, a.budget, threads=a.threads) if "threads" in solve_denad.__code__.co_varnames \
                     else solve_denad(inst, a.solver, a.budget)
                 if f"{base}|DeNAD" not in done:
@@ -226,6 +248,7 @@ def main():
     ap.add_argument("--trials", type=int, default=100)
     ap.add_argument("--demo-seed", type=int, default=2)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--redo", nargs="*", default=[], help="compare: methods to recompute, e.g. CNAD CNAD-WS")
     a = ap.parse_args()
     os.makedirs(RES, exist_ok=True)
     {"compare": run_compare, "tradeoff": run_tradeoff, "failures": run_failures,

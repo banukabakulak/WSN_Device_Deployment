@@ -108,6 +108,20 @@ def safe_solve(meth, inst, a):
         return None
 
 
+def filter_done(path, done, a):
+    """--redo: recompute all runs of these methods; --redo-failed: recompute runs of these methods
+    that gave no design.  New lines supersede old ones (report.py keeps the last line per key)."""
+    if a.redo:
+        done = {k for k in done if k.split("|")[1] not in a.redo}
+    if a.redo_failed and os.path.exists(path):
+        last = {}
+        for line in open(path):
+            r = json.loads(line)
+            last[r["key"]] = r
+        done = {k for k in done if not (k.split("|")[1] in a.redo_failed and not last[k].get("design"))}
+    return done
+
+
 def stored_design(path, key):
     """Design of a finished run (used as warm start when only CNAD-WS is redone)."""
     d = None
@@ -130,8 +144,7 @@ def stored_infeasible(path, key):
 def run_compare(a):
     path = os.path.join(RES, a.out or "compare.jsonl")
     done = done_keys(path)
-    if a.redo:          # recompute these methods; the new lines supersede the old ones in report.py
-        done = {k for k in done if k.split("|")[-1] not in a.redo}
+    done = filter_done(path, done, a)
     for name in a.sizes:
         size, N = split(name)
         for seed in parse_seeds(a.seeds):
@@ -160,6 +173,7 @@ def run_compare(a):
 def run_tradeoff(a):
     path = os.path.join(RES, a.out or "tradeoff.jsonl")
     done = done_keys(path)
+    done = filter_done(path, done, a)
     size, N = split(a.instance)
     grid = [(lam, gam, 5, 1.0) for lam, gam in ((1, 1), (2, 2), (2, 1), (3, 3))] + \
            [(1, 1, dl, 1.0) for dl in (3, 4, 7)] + [(1, 1, 5, e) for e in (0.25, 0.5)]
@@ -179,6 +193,7 @@ def run_tradeoff(a):
 def run_failures(a):
     path = os.path.join(RES, a.out or "failures.jsonl")
     done = done_keys(path)
+    done = filter_done(path, done, a)
     size, N = split(a.instance)
     for seed in parse_seeds(a.seeds):
         for lam, gam in ((1, 1), (2, 2), (2, 1)):
@@ -198,6 +213,7 @@ def run_failures(a):
 def run_highrate(a):
     path = os.path.join(RES, a.out or "highrate.jsonl")
     done = done_keys(path)
+    done = filter_done(path, done, a)
     size, N = split(a.instance)
     for seed in parse_seeds(a.seeds):
         for scale in (1, 10, 30, 100, 150, 200, 300):
@@ -249,6 +265,7 @@ def main():
     ap.add_argument("--demo-seed", type=int, default=2)
     ap.add_argument("--out", default=None)
     ap.add_argument("--redo", nargs="*", default=[], help="compare: methods to recompute, e.g. CNAD CNAD-WS")
+    ap.add_argument("--redo-failed", nargs="*", default=[], help="compare: recompute failed runs of these methods")
     a = ap.parse_args()
     os.makedirs(RES, exist_ok=True)
     {"compare": run_compare, "tradeoff": run_tradeoff, "failures": run_failures,

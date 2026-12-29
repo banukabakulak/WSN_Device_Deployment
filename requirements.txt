@@ -3,3 +3,4 @@ networkx>=3.0
 highspy>=1.7
 matplotlib>=3.7
 # optional: cplex>=22.1 (full licence for the article's instance sizes)
+pytest>=7.0

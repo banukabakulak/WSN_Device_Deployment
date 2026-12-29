@@ -37,7 +37,7 @@ def load(path):
     """Read <name>.jsonl and every <name>_*.jsonl next to it (one file per parallel job)."""
     import glob
     stem = path[:-len(".jsonl")]
-    files = sorted(set(glob.glob(path) + glob.glob(stem + "_*.jsonl")))
+    files = sorted(fn for fn in set(glob.glob(path) + glob.glob(stem + "_*.jsonl")) if "pilot" not in fn)
     rows = {}
     for line in (ln for fn in files for ln in open(fn)):
         if line.strip():

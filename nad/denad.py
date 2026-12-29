@@ -67,13 +67,17 @@ def stage_ntd(inst: Instance, sens: Dict[int, Set[str]], gws: Set[int], cuts: Se
     t = {(j, k): m.var(vtype="B") for j in sens for k in inst.T if (j, k) not in cuts}
     act_h = p.std("a")["h_tilde"]
     for j in sens:
-        m.eq(lin(*((1, t[j, k]) for k in inst.T if (j, k) in t)), 1)            # (S88)
+        avail = [k for k in inst.T if (j, k) in t]
+        if not avail:                       # every radio of node j was forbidden by repair cuts
+            return None
+        m.eq(lin(*((1, t[j, k]) for k in avail)), 1)                           # (S88)
         e = {}                                                                 # (S89)
-        nbs = {k: sum(inst.q_t[k][j, i] for i in sens if i != j) + sum(inst.q_t[k][j, i] for i in gws) for k in inst.T}
-        for k in inst.T:
-            if (j, k) in t:
-                add(e, t[j, k], nbs[k])
-        m.ge(e, min(inst.lam, max(nbs.values())))
+        nbs = {k: sum(inst.q_t[k][j, i] for i in sens if i != j) + sum(inst.q_t[k][j, i] for i in gws) for k in avail}
+        for k in avail:
+            add(e, t[j, k], nbs[k])
+        need = min(inst.lam, max(nbs.values()))   # lambda'_j over the radios still allowed
+        if need > 0:
+            m.ge(e, need)
         e = {}                                                                 # (S90) with I^est (S86)
         for i in sens:
             if i == j:

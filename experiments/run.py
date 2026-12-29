@@ -97,6 +97,17 @@ def record(path, key, inst, method, d, extra=None):
 
 
 # ---------------------------------------------------------------------------------------
+def safe_solve(meth, inst, a):
+    """DeNAD or Greedy; an unexpected exception is logged and recorded as 'no design' instead of
+    stopping the whole job."""
+    import traceback
+    try:
+        return solve_denad(inst, a.solver, a.budget) if meth == "DeNAD" else solve_greedy(inst)
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
 def run_compare(a):
     path = os.path.join(RES, a.out or "compare.jsonl")
     done = done_keys(path)
@@ -137,7 +148,7 @@ def run_tradeoff(a):
                 key = f"{inst.name}|{meth}|lam{lam}g{gam}d{dl}e{eps}"
                 if key in done:
                     continue
-                d = solve_denad(inst, a.solver, a.budget) if meth == "DeNAD" else solve_greedy(inst)
+                d = safe_solve(meth, inst, a)
                 I = d.relayed(inst) if d is not None and d.nodes else {}
                 extra = {"mean_relayed": (sum(I.values()) / max(1, len(I))) if I else None}
                 record(path, key, inst, meth, d, extra)
@@ -154,7 +165,7 @@ def run_failures(a):
                 key = f"{inst.name}|{meth}|lam{lam}g{gam}"
                 if key in done:
                     continue
-                d = solve_denad(inst, a.solver, a.budget) if meth == "DeNAD" else solve_greedy(inst)
+                d = safe_solve(meth, inst, a)
                 extra = {}
                 if d is not None and d.nodes:
                     inst1 = generate(size, N, seed, lam=lam, gamma=gam)
@@ -174,7 +185,7 @@ def run_highrate(a):
                 key = f"{inst.name}|{meth}|x{scale}"
                 if key in done:
                     continue
-                d = solve_denad(inst, a.solver, a.budget) if meth == "DeNAD" else solve_greedy(inst)
+                d = safe_solve(meth, inst, a)
                 extra = {"scale": scale}
                 if d is not None and d.nodes:
                     p = inst.params

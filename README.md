@@ -45,34 +45,65 @@ constraints, so for the article's instances a full (e.g. academic) CPLEX licence
 | `experiments/report.py` | LaTeX tables and figures from the JSONL files |
 | `tests/` | small regression tests |
 
-## Reproducing Sec. V
+## Reproducing all results (macOS with CPLEX 22.1.1)
+
+**1. Python 3.10 environment.** The CPLEX 22.1.1 Python API supports Python 3.7–3.10, so use a
+separate 3.10 environment (here with Miniforge/conda):
 
 ```bash
-# method comparison, 10 seeds per size, 300 s per method and instance
-python experiments/run.py compare --sizes S40 S60 S80 M100 M150 M200 L200 L250 L300 \
-       --seeds 0-9 --budget 300 --solver cplex --threads 1
-# illustrative instance D (Fig. 3)
-python experiments/run.py demo --solver cplex
-# trade-offs: (lambda, gamma), hop bound delta, balance epsilon
-python experiments/run.py tradeoff --instance M150 --seeds 0-4 --solver cplex --methods DeNAD Greedy
-# targeted failures (RND, RTR-1, GW-1, articulation points, energy) for lambda/gamma = 1/1, 2/2, 2/1
-python experiments/run.py failures --instance M150 --seeds 0-4 --solver cplex --trials 100
-# high-rate payloads (x1 ... x1000)
-python experiments/run.py highrate --instance S60 --seeds 0-4 --solver cplex
-python experiments/report.py --res results --out report
+conda create -n nad python=3.10 -y && conda activate nad
+git clone https://github.com/banukabakulak/WSN_Device_Deployment.git && cd WSN_Device_Deployment
+python -m pip install -r requirements.txt
 ```
 
-Every run appends one line to `results/<experiment>.jsonl`; finished keys are skipped, so an
-interrupted campaign is resumed by repeating the command.  Each line holds the cost, its
-breakdown, the checker's verdict, hop and utilization statistics, solver status and bound,
-the DeNAD stage profile, and the full design.
+**2. Connect CPLEX** (path of the default installer location; `3.10` is the Python version):
+
+```bash
+cd /Applications/CPLEX_Studio2211/cplex/python/3.10/arm64_osx && python setup.py install && cd -
+python experiments/check_cplex.py        # must report a full licence (not the Community Edition)
+python -m pytest -q tests                # two quick checks with HiGHS
+```
+
+**3. Run the campaign.** One command runs every experiment, each job single-threaded with a
+300 s budget per method and instance, keeps the Mac awake and writes the tables at the end:
+
+```bash
+bash experiments/campaign.sh 6          # 6 parallel jobs; use about (number of cores - 2)
+```
+
+Progress: `tail -f results/logs/*.log`; finished lines: `wc -l results/*.jsonl`.  The script can be
+stopped (Ctrl-C) and started again; finished instances are skipped.  Expected wall-clock time with 6
+jobs is roughly 3–5 hours (the L instances dominate; each CNAD run stops after 300 s).
+
+| job | experiment | article |
+|---|---|---|
+| `compare_S`, `compare_M1..3`, `compare_L1..3` | 4 methods × 10 instances per size, S40–L300 | Table V, Fig. S1, Fig. S2, Table S-XII |
+| `demo` | instance D | Fig. 4, Sec. V-B |
+| `tradeoff` | λ/γ, δ, ε grid on M150 (5 instances) | Sec. V-D, Table S-XIII |
+| `failures` | RND, RTR-1, GW-1, AP, ENG on M150 (5 instances) | Table VI, Table S-XI |
+| `highrate` | payload ×1…×300 on S60 (5 instances) | Table S-XIV |
+
+**4. Tables and figures.** `experiments/campaign.sh` finally runs
+
+```bash
+python experiments/report.py --res results --out report
+python experiments/plot_designs.py --res results/demo.jsonl --out report/fig_demo.pdf
+```
+
+which write the body rows of Tables V, VI, S-XI–S-XIV (`report/tab_*.tex`), Figs. 4, S1, S2
+(`report/fig_*.pdf`) and `report/summary.txt` with the numbers quoted in the text (gap ranges,
+cost increases, cascade sizes, instance D).  Single experiments can also be run directly, e.g.
+`python experiments/run.py compare --sizes M150 --seeds 0-9 --solver cplex --budget 300`.
+
+Without CPLEX, replace `SOLVER=cplex` by `SOLVER=highs bash experiments/campaign.sh` and skip the
+licence check (the HiGHS pilot results of the submitted revision are in `results/pilot/`).
 
 ## Default setting
 
 δ = 5 hops, λ = γ = 1, balance ε = 1.0 (no gateway serves more than twice the mean load),
 transceivers T1 = EFR32MG21, T2 = nRF52840, T3 = MGM210PA32 (+20 dBm), routers and actuator
 radios XBee3 Zigbee, all with the values and sources listed in `nad/params.py` and in
-Table S-XI of the supplement.  Ranges are derated planning values, not datasheet line-of-sight
+Table S-VII of the supplement.  Ranges are derated planning values, not datasheet line-of-sight
 figures.
 
 ## Licence

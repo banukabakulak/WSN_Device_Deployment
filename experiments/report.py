@@ -336,11 +336,17 @@ def table_SXIV(rows, out):
             lines.append(f"$\\times{scale}$ & \\multicolumn{{5}}{{l}}{{infeasible (both methods)}}\\\\")
             continue
 
+        nall = {meth: len([x for x in rows if x["method"] == meth and x["key"].endswith(f"|x{scale}")])
+                for meth in ("DeNAD", "Greedy")}
+
         def g(meth, k, mult=1.0, d=1, integer=False):
             v = m([x.get(k) for x in R[meth]])
             if v is None:
                 return "--"
-            return fi(v) if integer else f(v * mult, d)
+            s = fi(v) if integer else f(v * mult, d)
+            if integer and len(R[meth]) < nall[meth]:        # superscript: feasible instances
+                s += f"$^{{{len(R[meth])}}}$"
+            return s
         life = min([x.get("min_life") for x in R["DeNAD"] + R["Greedy"] if x.get("min_life")] or [None]) \
             if (R["DeNAD"] or R["Greedy"]) else None
         lines.append(f"$\\times{scale}$ & {g('DeNAD','cost',integer=True)} / {g('Greedy','cost',integer=True)} & "

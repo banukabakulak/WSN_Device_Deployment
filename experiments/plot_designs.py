@@ -70,10 +70,10 @@ def main():
     inst = generate("demo", 15, a.seed)
     rows = {json.loads(l)["method"]: json.loads(l) for l in open(a.res)}
     order = [m for m in ("CNAD", "DeNAD", "Greedy") if m in rows]
-    fig, axs = plt.subplots(1, len(order), figsize=(7.16, 2.3))
+    fig, axs = plt.subplots(1, len(order), figsize=(7.16, 1.95))
     for ax, m in zip(axs, order):
         r = rows[m]
-        draw(ax, inst, r["design"], f"{m}: \\${r['cost']:.1f}, {r['n_routers']} routers")
+        draw(ax, inst, r["design"], f"{m}: \\${r['cost']:.1f}, {r['n_routers']} router{'' if r['n_routers'] == 1 else 's'}")
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     fig.tight_layout()
     fig.savefig(a.out)

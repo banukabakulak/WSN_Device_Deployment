@@ -1,0 +1,60 @@
+M150-0|Greedy: Greedy feasible=True cost=10067.400000000003 time=0.7041208744049072
+CPLEX Error  1217: No solution exists.
+M150-0|DeNAD: DeNAD feasible=True cost=9523.599999999999 time=0.5955390930175781
+CPLEX Error  1217: No solution exists.
+M150-0|CNAD: CNAD feasible=False cost=None time=300.0492720603943
+M150-0|CNAD-WS: CNAD-WS feasible=True cost=9275.199999999997 time=300.0259621143341
+M150-1|Greedy: Greedy feasible=True cost=11212.500000000007 time=1.7987701892852783
+CPLEX Error  1217: No solution exists.
+M150-1|DeNAD: DeNAD feasible=True cost=10351.099999999997 time=1.1062450408935547
+CPLEX Error  1217: No solution exists.
+M150-1|CNAD: CNAD feasible=False cost=None time=300.0209000110626
+M150-1|CNAD-WS: CNAD-WS feasible=True cost=10099.499999999998 time=300.0286810398102
+M150-2|Greedy: Greedy feasible=True cost=10982.900000000003 time=0.6516118049621582
+CPLEX Error  1217: No solution exists.
+M150-2|DeNAD: DeNAD feasible=True cost=10573.699999999995 time=1.2576379776000977
+CPLEX Error  1217: No solution exists.
+M150-2|CNAD: CNAD feasible=False cost=None time=300.0633239746094
+M150-2|CNAD-WS: CNAD-WS feasible=False cost=10462.299999999992 time=300.05519008636475
+M150-3|Greedy: Greedy feasible=True cost=11014.800000000003 time=0.7196898460388184
+CPLEX Error  1217: No solution exists.
+M150-3|DeNAD: DeNAD feasible=True cost=10532.599999999995 time=1.6651010513305664
+CPLEX Error  1217: No solution exists.
+M150-3|CNAD: CNAD feasible=False cost=None time=300.02425599098206
+M150-3|CNAD-WS: CNAD-WS feasible=True cost=10324.999999999995 time=300.02850008010864
+M150-4|Greedy: Greedy feasible=True cost=11070.100000000002 time=1.2789182662963867
+CPLEX Error  1217: No solution exists.
+M150-4|DeNAD: DeNAD feasible=True cost=10478.699999999997 time=300.26276206970215
+CPLEX Error  1217: No solution exists.
+M150-4|CNAD: CNAD feasible=False cost=None time=300.0340473651886
+M150-4|CNAD-WS: CNAD-WS feasible=True cost=10167.099999999997 time=300.0227689743042
+M150-5|Greedy: Greedy feasible=True cost=10831.800000000003 time=1.1409480571746826
+CPLEX Error  1217: No solution exists.
+M150-5|DeNAD: DeNAD feasible=True cost=10376.299999999996 time=9.585876941680908
+CPLEX Error  1217: No solution exists.
+M150-5|CNAD: CNAD feasible=False cost=None time=300.0276710987091
+M150-5|CNAD-WS: CNAD-WS feasible=True cost=10251.499999999996 time=300.03176379203796
+M150-6|Greedy: Greedy feasible=True cost=11004.200000000006 time=0.9126770496368408
+CPLEX Error  1217: No solution exists.
+M150-6|DeNAD: DeNAD feasible=True cost=10166.199999999997 time=1.211237907409668
+CPLEX Error  1217: No solution exists.
+M150-6|CNAD: CNAD feasible=False cost=None time=300.0302610397339
+M150-6|CNAD-WS: CNAD-WS feasible=True cost=9865.399999999996 time=300.0275776386261
+M150-7|Greedy: Greedy feasible=True cost=11024.300000000007 time=1.2814950942993164
+CPLEX Error  1217: No solution exists.
+M150-7|DeNAD: DeNAD feasible=True cost=10238.899999999994 time=4.5975422859191895
+CPLEX Error  1217: No solution exists.
+M150-7|CNAD: CNAD feasible=False cost=None time=300.0344469547272
+M150-7|CNAD-WS: CNAD-WS feasible=True cost=10215.199999999993 time=300.02750277519226
+M150-8|Greedy: Greedy feasible=True cost=11145.400000000007 time=1.282808780670166
+CPLEX Error  1217: No solution exists.
+M150-8|DeNAD: DeNAD feasible=True cost=10596.000000000002 time=1.0862832069396973
+CPLEX Error  1217: No solution exists.
+M150-8|CNAD: CNAD feasible=False cost=None time=300.02576994895935
+M150-8|CNAD-WS: CNAD-WS feasible=True cost=10401.600000000002 time=300.0255937576294
+M150-9|Greedy: Greedy feasible=True cost=10754.0 time=0.6751039028167725
+CPLEX Error  1217: No solution exists.
+M150-9|DeNAD: DeNAD feasible=True cost=10213.799999999997 time=1.7260749340057373
+CPLEX Error  1217: No solution exists.
+M150-9|CNAD: CNAD feasible=False cost=None time=300.029620885849
+M150-9|CNAD-WS: CNAD-WS feasible=True cost=10084.999999999998 time=300.0281779766083

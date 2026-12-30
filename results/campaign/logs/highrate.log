@@ -1,0 +1,89 @@
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x1: DeNAD feasible=True cost=4320.300000000001 time=0.49746108055114746
+S60-0|Greedy|x1: Greedy feasible=True cost=4488.7 time=0.1158747673034668
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x10: DeNAD feasible=True cost=4320.300000000001 time=0.44318485260009766
+S60-0|Greedy|x10: Greedy feasible=True cost=4488.7 time=0.11533188819885254
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x30: DeNAD feasible=True cost=4320.300000000001 time=0.5339300632476807
+S60-0|Greedy|x30: Greedy feasible=True cost=4488.7 time=0.11771225929260254
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x100: DeNAD feasible=True cost=4328.300000000001 time=0.4834470748901367
+S60-0|Greedy|x100: Greedy feasible=True cost=4494.7 time=0.11456704139709473
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x150: DeNAD feasible=True cost=4346.300000000001 time=0.5392599105834961
+S60-0|Greedy|x150: Greedy feasible=False cost=None time=0.019104957580566406
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x200: DeNAD feasible=True cost=4366.300000000001 time=0.5394527912139893
+S60-0|Greedy|x200: Greedy feasible=False cost=None time=0.016877174377441406
+CPLEX Error  1217: No solution exists.
+S60-0|DeNAD|x300: DeNAD feasible=False cost=None time=None
+S60-0|Greedy|x300: Greedy feasible=False cost=None time=0.016804933547973633
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x1: DeNAD feasible=True cost=4416.000000000001 time=4.228085994720459
+S60-1|Greedy|x1: Greedy feasible=True cost=4176.0 time=0.16388273239135742
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x10: DeNAD feasible=True cost=4656.000000000001 time=300.1442439556122
+S60-1|Greedy|x10: Greedy feasible=True cost=4176.0 time=0.1540977954864502
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x30: DeNAD feasible=True cost=4656.000000000001 time=300.1336531639099
+S60-1|Greedy|x30: Greedy feasible=True cost=4176.0 time=0.15906310081481934
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x100: DeNAD feasible=True cost=4699.000000000001 time=300.1519329547882
+S60-1|Greedy|x100: Greedy feasible=True cost=4176.0 time=0.12996506690979004
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x150: DeNAD feasible=True cost=4718.000000000001 time=300.1999180316925
+S60-1|Greedy|x150: Greedy feasible=False cost=None time=0.011941194534301758
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x200: DeNAD feasible=True cost=4754.000000000001 time=6.940001964569092
+S60-1|Greedy|x200: Greedy feasible=False cost=None time=0.011332035064697266
+CPLEX Error  1217: No solution exists.
+S60-1|DeNAD|x300: DeNAD feasible=False cost=None time=None
+S60-1|Greedy|x300: Greedy feasible=False cost=None time=0.010231971740722656
+S60-2|DeNAD|x1: DeNAD feasible=True cost=4008.800000000001 time=0.14056801795959473
+S60-2|Greedy|x1: Greedy feasible=True cost=4707.0 time=0.38803911209106445
+S60-2|DeNAD|x10: DeNAD feasible=True cost=4008.800000000001 time=0.1611189842224121
+S60-2|Greedy|x10: Greedy feasible=True cost=4707.0 time=0.38259410858154297
+CPLEX Error  1217: No solution exists.
+S60-2|DeNAD|x30: DeNAD feasible=True cost=4008.800000000001 time=0.25797605514526367
+S60-2|Greedy|x30: Greedy feasible=True cost=4707.0 time=0.38515400886535645
+S60-2|DeNAD|x100: DeNAD feasible=True cost=4008.800000000001 time=0.13343477249145508
+S60-2|Greedy|x100: Greedy feasible=True cost=4707.0 time=0.3841531276702881
+CPLEX Error  1217: No solution exists.
+S60-2|DeNAD|x150: DeNAD feasible=True cost=4013.800000000001 time=0.3111889362335205
+S60-2|Greedy|x150: Greedy feasible=True cost=4711.0 time=0.3832581043243408
+S60-2|DeNAD|x200: DeNAD feasible=True cost=4026.800000000001 time=0.1686718463897705
+S60-2|Greedy|x200: Greedy feasible=True cost=4719.0 time=0.3852810859680176
+S60-2|DeNAD|x300: DeNAD feasible=True cost=4057.800000000001 time=0.18717503547668457
+S60-2|Greedy|x300: Greedy feasible=False cost=None time=0.011168956756591797
+S60-3|DeNAD|x1: DeNAD feasible=True cost=4559.500000000001 time=0.1972179412841797
+S60-3|Greedy|x1: Greedy feasible=True cost=4917.5 time=0.0844261646270752
+S60-3|DeNAD|x10: DeNAD feasible=True cost=4559.500000000001 time=0.2030320167541504
+S60-3|Greedy|x10: Greedy feasible=True cost=4917.5 time=0.08579206466674805
+S60-3|DeNAD|x30: DeNAD feasible=True cost=4559.500000000001 time=0.2021491527557373
+S60-3|Greedy|x30: Greedy feasible=True cost=4917.5 time=0.08518719673156738
+S60-3|DeNAD|x100: DeNAD feasible=True cost=4567.500000000001 time=0.19348406791687012
+S60-3|Greedy|x100: Greedy feasible=True cost=4923.500000000001 time=0.08624386787414551
+CPLEX Error  1217: No solution exists.
+S60-3|DeNAD|x150: DeNAD feasible=True cost=4581.500000000001 time=0.4274001121520996
+S60-3|Greedy|x150: Greedy feasible=False cost=None time=0.014142036437988281
+S60-3|DeNAD|x200: DeNAD feasible=True cost=4585.500000000001 time=0.21892809867858887
+S60-3|Greedy|x200: Greedy feasible=False cost=None time=0.013007879257202148
+Traceback (most recent call last):
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/run.py", line 225, in <module>
+    main()
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/run.py", line 220, in main
+    {"compare": run_compare, "tradeoff": run_tradeoff, "failures": run_failures,
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/run.py", line 177, in run_highrate
+    d = solve_denad(inst, a.solver, a.budget) if meth == "DeNAD" else solve_greedy(inst)
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/../nad/denad.py", line 195, in solve_denad
+    trx = timed("NTD", stage_ntd, inst, sens, gws, cuts, solver, rem())
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/../nad/denad.py", line 180, in timed
+    r = f(*a)
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/../nad/denad.py", line 76, in stage_ntd
+    m.ge(e, min(inst.lam, max(nbs.values())))
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/../nad/milp.py", line 94, in ge
+    self._row(e, rhs, INF, name)
+  File "/Users/banukabakulak/WSN_Device_Deployment/experiments/../nad/milp.py", line 86, in _row
+    raise ValueError(f"constant constraint {name} is infeasible: {lo} <= {c} <= {hi}")
+ValueError: constant constraint  is infeasible: 1 <= 0.0 <= inf

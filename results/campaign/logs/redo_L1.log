@@ -1,0 +1,30 @@
+CPLEX Error  1217: No solution exists.
+L200-0|CNAD: CNAD feasible=False cost=None time=300.0679397583008
+L200-0|CNAD-WS: CNAD-WS feasible=True cost=14978.699999999993 time=300.01305532455444
+CPLEX Error  1217: No solution exists.
+L200-1|CNAD: CNAD feasible=False cost=None time=300.05249285697937
+L200-1|CNAD-WS: CNAD-WS feasible=True cost=15345.199999999988 time=300.04195618629456
+CPLEX Error  1217: No solution exists.
+L200-2|CNAD: CNAD feasible=False cost=None time=300.0455479621887
+L200-2|CNAD-WS: CNAD-WS feasible=True cost=14782.799999999988 time=300.0548939704895
+CPLEX Error  1217: No solution exists.
+L200-3|CNAD: CNAD feasible=False cost=None time=300.35786604881287
+L200-3|CNAD-WS: CNAD-WS feasible=True cost=15874.799999999988 time=300.0371901988983
+CPLEX Error  1217: No solution exists.
+L200-4|CNAD: CNAD feasible=False cost=None time=300.0568583011627
+L200-4|CNAD-WS: CNAD-WS feasible=True cost=15069.999999999993 time=300.0399520397186
+CPLEX Error  1217: No solution exists.
+L200-5|CNAD: CNAD feasible=False cost=None time=300.05724000930786
+L200-5|CNAD-WS: CNAD-WS feasible=True cost=14873.49999999999 time=300.0585787296295
+CPLEX Error  1217: No solution exists.
+L200-6|CNAD: CNAD feasible=False cost=None time=300.05508303642273
+L200-6|CNAD-WS: CNAD-WS feasible=True cost=14630.999999999993 time=300.07944798469543
+CPLEX Error  1217: No solution exists.
+L200-7|CNAD: CNAD feasible=False cost=None time=300.03808999061584
+L200-7|CNAD-WS: CNAD-WS feasible=True cost=14121.799999999988 time=300.0445942878723
+CPLEX Error  1217: No solution exists.
+L200-8|CNAD: CNAD feasible=False cost=None time=300.03718876838684
+L200-8|CNAD-WS: CNAD-WS feasible=True cost=15196.299999999994 time=300.03763008117676
+CPLEX Error  1217: No solution exists.
+L200-9|CNAD: CNAD feasible=False cost=None time=300.04644298553467
+L200-9|CNAD-WS: CNAD-WS feasible=True cost=15236.699999999995 time=300.04348492622375

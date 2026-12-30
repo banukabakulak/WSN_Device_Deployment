@@ -1,0 +1,41 @@
+M150-0|DeNAD|lam3g3d5e1.0: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-0|DeNAD|lam1g1d5e0.25: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-0|DeNAD|lam1g1d5e0.5: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-2|DeNAD|lam2g2d5e1.0: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-2|DeNAD|lam3g3d5e1.0: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-2|DeNAD|lam1g1d5e0.25: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-2|DeNAD|lam1g1d5e0.5: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-3|DeNAD|lam1g1d5e0.25: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-3|DeNAD|lam1g1d5e0.5: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-4|DeNAD|lam1g1d5e0.25: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M150-4|DeNAD|lam1g1d5e0.5: DeNAD feasible=False cost=None time=None

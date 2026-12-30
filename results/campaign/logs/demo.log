@@ -1,0 +1,3 @@
+D|Greedy: Greedy feasible=True cost=1151.4 time=0.004502058029174805
+D|DeNAD: DeNAD feasible=True cost=1159.0 time=0.08130478858947754
+D|CNAD: CNAD feasible=True cost=1119.4 time=5.247944116592407

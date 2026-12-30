@@ -1,0 +1,35 @@
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+CPLEX Error  1217: No solution exists.
+M200-0|DeNAD: DeNAD feasible=False cost=None time=None
+CPLEX Error  1217: No solution exists.
+M200-0|CNAD: CNAD feasible=False cost=None time=300.0146179199219
+CPLEX Error  1217: No solution exists.
+M200-0|CNAD-WS: CNAD-WS feasible=False cost=None time=300.05486488342285
+CPLEX Error  1217: No solution exists.
+M200-1|CNAD: CNAD feasible=False cost=None time=300.05250215530396
+M200-1|CNAD-WS: CNAD-WS feasible=True cost=12936.49999999999 time=300.05439710617065
+CPLEX Error  1217: No solution exists.
+M200-2|CNAD: CNAD feasible=False cost=None time=300.0470850467682
+M200-2|CNAD-WS: CNAD-WS feasible=True cost=11866.899999999989 time=300.06474804878235
+CPLEX Error  1217: No solution exists.
+M200-3|CNAD: CNAD feasible=False cost=None time=300.04980421066284
+M200-3|CNAD-WS: CNAD-WS feasible=True cost=12197.19999999999 time=300.06305503845215
+CPLEX Error  1217: No solution exists.
+M200-4|CNAD: CNAD feasible=False cost=None time=300.05288672447205
+M200-4|CNAD-WS: CNAD-WS feasible=True cost=12012.099999999993 time=300.06545782089233
+CPLEX Error  1217: No solution exists.
+M200-5|CNAD: CNAD feasible=False cost=None time=300.06563901901245
+M200-5|CNAD-WS: CNAD-WS feasible=True cost=12146.799999999992 time=300.1184959411621
+CPLEX Error  1217: No solution exists.
+M200-6|CNAD: CNAD feasible=False cost=None time=300.0743899345398
+M200-6|CNAD-WS: CNAD-WS feasible=True cost=11542.099999999993 time=300.0677409172058
+CPLEX Error  1217: No solution exists.
+M200-7|CNAD: CNAD feasible=False cost=None time=300.03805899620056
+M200-7|CNAD-WS: CNAD-WS feasible=True cost=11129.69999999999 time=300.06113624572754
+CPLEX Error  1217: No solution exists.
+M200-8|CNAD: CNAD feasible=False cost=None time=300.04773116111755
+M200-8|CNAD-WS: CNAD-WS feasible=True cost=12189.999999999995 time=300.04822182655334
+CPLEX Error  1217: No solution exists.
+M200-9|CNAD: CNAD feasible=False cost=None time=300.0519001483917
+M200-9|CNAD-WS: CNAD-WS feasible=True cost=12065.999999999989 time=300.05616188049316
